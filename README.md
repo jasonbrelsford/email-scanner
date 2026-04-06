@@ -22,11 +22,17 @@ A simple Dockerized Flask API that detects spam or suspicious emails using a Hug
    docker run --rm -p 5000:5000 email-scanner
    ```
 3. **Test the API:**
-   Use PowerShell:
-   ```powershell
-   Invoke-RestMethod -Uri http://localhost:5000/scan -Method Post -ContentType "application/json" -Body '{"text": "Congratulations! You have won a free iPhone. Click here to claim your prize."}'
-   ```
-   Or use Postman/curl to POST to `http://localhost:5000/scan` with JSON body `{ "text": "..." }`.
+    - **On Linux/macOS (using curl):**
+       ```sh
+       curl -X POST http://localhost:5000/scan \
+          -H "Content-Type: application/json" \
+          -d '{"text": "Congratulations! You have won a free iPhone. Click here to claim your prize."}'
+       ```
+    - **On Windows (PowerShell):**
+       ```powershell
+       Invoke-RestMethod -Uri http://localhost:5000/scan -Method Post -ContentType "application/json" -Body '{"text": "Congratulations! You have won a free iPhone. Click here to claim your prize."}'
+       ```
+    - Or use Postman to POST to `http://localhost:5000/scan` with JSON body `{ "text": "..." }`.
 
 ## API Usage
 

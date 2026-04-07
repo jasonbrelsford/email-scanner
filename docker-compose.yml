@@ -1,0 +1,16 @@
+version: '3.8'
+services:
+  email-scanner:
+    build:
+      context: .
+    image: email-scanner:latest
+    container_name: email-scanner
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environment:
+      - MODEL_PATH=/app/data/model
+      - LABELED_EMAILS_PATH=/app/data/labeled_emails.jsonl
+    restart: unless-stopped

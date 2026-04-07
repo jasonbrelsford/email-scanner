@@ -47,88 +47,90 @@ else:
 
 @app.route("/scan", methods=["POST"])
 def scan_email():
-        """
-        Scan email text for spam/ham.
-        ---
-        tags:
-            - Email Scanner
-        parameters:
-            - name: body
-                in: body
-                required: true
-                schema:
-                    type: object
-                    properties:
-                        text:
-                            type: string
-                            example: "Congratulations! You have won a free iPhone. Click here to claim your prize."
-        responses:
-            200:
-                description: Scan result
-                schema:
-                    type: object
-                    properties:
-                        label:
-                            type: string
-                        score:
-                            type: number
-        """
-        try:
-            data = request.get_json()
-            email_text = data.get("text", "")
-            if not email_text:
-                return jsonify({"error": "No email text provided"}), 400
-            result = classifier(email_text)[0]
-            return jsonify({"label": result['label'], "score": float(result['score'])})
-        except Exception as e:
-            app.logger.exception(f"Error in /scan: {e}")
-            return jsonify({"error": "Internal server error"}), 500
+    """
+    Scan email text for spam/ham.
+    ---
+    tags:
+      - Email Scanner
+    parameters:
+      - name: body
+        in: body
+        required: true
+        schema:
+          type: object
+          properties:
+            text:
+              type: string
+              example: "Congratulations! You have won a free iPhone. Click here to claim your prize."
+    responses:
+      200:
+        description: Scan result
+        schema:
+          type: object
+          properties:
+            label:
+              type: string
+            score:
+              type: number
+    """
+    try:
+        data = request.get_json()
+        email_text = data.get("text", "")
+        if not email_text:
+            return jsonify({"error": "No email text provided"}), 400
+        result = classifier(email_text)[0]
+        return jsonify({"label": result['label'], "score": float(result['score'])})
+    except Exception as e:
+        app.logger.exception(f"Error in /scan: {e}")
+        return jsonify({"error": "Internal server error"}), 500
 
 # --- New endpoint for collecting labeled emails ---
 
 @app.route("/submit", methods=["POST"])
 def submit_labeled_email():
-        """
-        Submit a labeled email for future model training.
-        ---
-        tags:
-            - Email Scanner
-        parameters:
-            - name: body
-                in: body
-                required: true
-                schema:
-                    type: object
-                    properties:
-                        text:
-                            type: string
-                            example: "This is a test spam email."
-                        label:
-                            type: string
-                            enum: [spam, ham]
-                            example: "spam"
-        responses:
-            200:
-                description: Submission result
-                schema:
-                    type: object
-                    properties:
-                        message:
-                            type: string
-        """
-        try:
-            data = request.get_json()
-            email_text = data.get("text", "")
-            label = data.get("label", "")
-            if not email_text or not label:
-                return jsonify({"error": "Both 'text' and 'label' are required."}), 400
-            entry = {"text": email_text, "label": label}
-            with open(LABELED_EMAILS_PATH, "a", encoding="utf-8") as f:
-                f.write(json.dumps(entry, ensure_ascii=False) + "\n")
-            return jsonify({"message": "Labeled email saved."}), 200
-        except Exception as e:
-            app.logger.exception(f"Error in /submit: {e}")
-            return jsonify({"error": "Internal server error"}), 500
+    """
+    Submit a labeled email for future model training.
+    ---
+    tags:
+      - Email Scanner
+    parameters:
+      - name: body
+        in: body
+        required: true
+        schema:
+          type: object
+          properties:
+            text:
+              type: string
+              example: "This is a test spam email."
+            label:
+              type: string
+              enum:
+                - spam
+                - ham
+              example: "spam"
+    responses:
+      200:
+        description: Submission result
+        schema:
+          type: object
+          properties:
+            message:
+              type: string
+    """
+    try:
+        data = request.get_json()
+        email_text = data.get("text", "")
+        label = data.get("label", "")
+        if not email_text or not label:
+            return jsonify({"error": "Both 'text' and 'label' are required."}), 400
+        entry = {"text": email_text, "label": label}
+        with open(LABELED_EMAILS_PATH, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        return jsonify({"message": "Labeled email saved."}), 200
+    except Exception as e:
+        app.logger.exception(f"Error in /submit: {e}")
+        return jsonify({"error": "Internal server error"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

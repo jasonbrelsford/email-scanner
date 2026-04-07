@@ -39,3 +39,4 @@
 {"text": "Hey, just wanted to remind you about the brunch plans tomorrow. Looking forward to it!", "label": "ham"}
 {"text": "Can you please send me the sales report by the end of the day? Thanks!", "label": "ham"}
 
+{"text": "This is a test spam email.", "label": "spam"}

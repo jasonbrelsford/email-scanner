@@ -3,6 +3,8 @@ services:
   email-scanner:
     build:
       context: .
+      args:
+        CACHEBUST: ${CACHEBUST-0}
     image: email-scanner:latest
     container_name: email-scanner
     ports:

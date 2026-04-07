@@ -1,71 +1,96 @@
+
 # Email Scanner API
 
-A simple Dockerized Flask API that detects spam or suspicious emails using a Hugging Face transformer model.
+A Dockerized REST API for spam/ham email detection and data collection, using Hugging Face Transformers and Flask, with Swagger UI for interactive documentation.
+
+---
 
 ## Features
-- REST API endpoint to scan email text for spam/phishing
-- Uses a pre-trained BERT model for SMS/email spam detection
-- Easy to run locally with Docker
+- **/scan**: Classify email text as spam or ham.
+- **/submit**: Submit labeled email data for future model training.
+- **Swagger UI**: Interactive API docs at `/apidocs`.
+- **Dockerized**: Easy to build, run, and update.
 
-## Requirements
-- Docker (recommended)
-- Or: Python 3.11+, pip, and the required packages (see Dockerfile)
+---
 
-## Quick Start (Docker)
+## Quick Start
 
-1. **Build the Docker image:**
-   ```sh
-   docker build -t email-scanner .
-   ```
-2. **Run the container:**
-   ```sh
-   docker run --rm -p 5000:5000 email-scanner
-   ```
-3. **Test the API:**
-    - **On Linux/macOS (using curl):**
-       ```sh
-       curl -X POST http://localhost:5000/scan \
-          -H "Content-Type: application/json" \
-          -d '{"text": "Congratulations! You have won a free iPhone. Click here to claim your prize."}'
-       ```
-    - **On Windows (PowerShell):**
-       ```powershell
-       Invoke-RestMethod -Uri http://localhost:5000/scan -Method Post -ContentType "application/json" -Body '{"text": "Congratulations! You have won a free iPhone. Click here to claim your prize."}'
-       ```
-    - Or use Postman to POST to `http://localhost:5000/scan` with JSON body `{ "text": "..." }`.
+### 1. Clone the Repository
+```
+git clone https://github.com/jasonbrelsford/email-scanner.git
+cd email-scanner
+```
 
-## API Usage
+### 2. Build the Docker Image (with cache busting)
+```
+docker build --build-arg CACHEBUST=$(date +%s) -t email-scanner .
+```
+Or with Docker Compose:
+```
+docker-compose build --build-arg CACHEBUST=$(date +%s)
+```
 
-### POST /scan
-- **Request Body:**
-  ```json
-  { "text": "Your email text here" }
-  ```
-- **Response:**
-  ```json
-  { "label": "LABEL_0", "score": 0.93 }
-  ```
-  - `label` is the predicted class (e.g., spam/ham)
-  - `score` is the confidence (0-1)
+### 3. Run the API
+```
+docker run --rm -p 5000:5000 email-scanner
+```
+Or with Docker Compose:
+```
+docker-compose up -d
+```
 
-## Model
-- Uses: `mrm8488/bert-tiny-finetuned-sms-spam-detection` from Hugging Face
-- You can swap the model in `email_scanner.py` for other text-classification models
+### 4. Access the API
+- **Swagger UI**: [http://localhost:5000/apidocs](http://localhost:5000/apidocs)
+- **/scan endpoint**: POST JSON `{ "text": "..." }` to `http://localhost:5000/scan`
+- **/submit endpoint**: POST JSON `{ "text": "...", "label": "spam"|"ham" }` to `http://localhost:5000/submit`
 
-## Development (without Docker)
-1. Install Python 3.11+
-2. Install dependencies:
-   ```sh
-   pip install transformers torch flask
-   ```
-3. Run the app:
-   ```sh
-   python email_scanner.py
-   ```
+#### Example (PowerShell):
+```
+Invoke-RestMethod -Uri http://localhost:5000/scan -Method Post -ContentType "application/json" -Body '{"text": "Congratulations! You have won a free iPhone."}'
+```
+
+---
+
+## Troubleshooting
+- If you change code, rebuild with a new `CACHEBUST` value to force Docker to reload code files.
+- Logs are written to `/app/logs/app.log` inside the container.
+- If you get import errors, ensure `flask`, `flasgger`, and `transformers` are installed in the Docker image (handled by Dockerfile).
+
+---
+
+## Development
+- Main API: `email_scanner.py`
+- Add new endpoints or logic in this file.
+- To update dependencies, edit `Dockerfile` and rebuild.
+
+---
+
+## API Reference
+
+### /scan
+- **POST** `/scan`
+- **Body:** `{ "text": "..." }`
+- **Response:** `{ "label": "spam"|"ham", "score": float }`
+
+### /submit
+- **POST** `/submit`
+- **Body:** `{ "text": "...", "label": "spam"|"ham" }`
+- **Response:** `{ "message": "Labeled email saved." }`
+
+---
+
+## Updating the Model
+- Labeled emails are appended to a file (see code for path).
+- Retrain the model using your own script or pipeline as needed.
+
+---
 
 ## File Overview
 - `email_scanner.py` — Flask API service
 - `Dockerfile` — Container build instructions
+- `logs/app.log` — Application logs (inside container)
+
+---
 
 ## License
-MIT or as specified by included models.
+MIT
